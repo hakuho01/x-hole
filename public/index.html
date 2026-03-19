@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>床屋の穴</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --surface: #16161a;
+      --border: #2a2a2e;
+      --text: #e4e4e7;
+      --muted: #a1a1aa;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="url"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    input[type="url"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.9rem 1.25rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--bg);
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .result h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0 0 0.75rem;
+    }
+
+    .result-body {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      word-break: break-word;
+    }
+
+    .result-body p { margin: 0 0 0.75em; }
+    .result-body p:last-child { margin-bottom: 0; }
+    .result-body ul, .result-body ol { margin: 0 0 0.75em; padding-left: 1.5em; }
+    .result-body li { margin: 0.25em 0; }
+    .result-body strong, .result-body b { font-weight: 700; }
+    .result-body code { background: var(--border); padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.9em; }
+    .result-body pre { background: var(--border); padding: 1rem; border-radius: 8px; overflow-x: auto; margin: 0 0 0.75em; }
+    .result-body pre code { background: none; padding: 0; }
+    .result-body h1, .result-body h2, .result-body h3 { font-size: 1rem; font-weight: 600; margin: 1em 0 0.5em; }
+    .result-body h1:first-child, .result-body h2:first-child, .result-body h3:first-child { margin-top: 0; }
+    .result-body a { color: var(--accent); }
+
+    .error {
+      color: var(--danger);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .loading {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    footer {
+      margin-top: 3rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>床屋の穴</h1>
+    <p class="subtitle">Twitter(X)の投稿を貼ると、AIが論破してくれます。</p>
+
+    <div class="card">
+      <form id="form">
+        <label for="url">ツイートのURL</label>
+        <input type="url" id="url" name="url" placeholder="https://x.com/username/status/..." autocomplete="off" required />
+
+        <button type="submit" class="btn" id="submitBtn">論破する</button>
+      </form>
+
+      <p class="error" id="error" role="alert"></p>
+      <p class="loading" id="loading"></p>
+    </div>
+
+    <div class="card result" id="result">
+      <h2>論破結果</h2>
+      <div class="result-body" id="resultBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+  <script>
+    const form = document.getElementById('form');
+    const urlInput = document.getElementById('url');
+    const submitBtn = document.getElementById('submitBtn');
+    const errorEl = document.getElementById('error');
+    const loadingEl = document.getElementById('loading');
+    const resultEl = document.getElementById('result');
+    const resultBody = document.getElementById('resultBody');
+
+    function showError(msg) {
+      errorEl.textContent = msg || '';
+      errorEl.style.display = msg ? 'block' : 'none';
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      loadingEl.textContent = loading ? '論破中…' : '';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showError('');
+      resultEl.classList.remove('visible');
+
+      const url = urlInput.value.trim();
+      if (!url) {
+        showError('ツイートのURLを入力してください。');
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const res = await fetch('/api/refute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.error || 'エラーが発生しました。');
+          return;
+        }
+
+        const raw = data.refutation || '';
+        const html = DOMPurify.sanitize(marked.parse(raw), {
+          ALLOWED_TAGS: ['p', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'br', 'code', 'pre', 'h1', 'h2', 'h3', 'a'],
+          ALLOWED_ATTR: ['href'],
+        });
+        resultBody.innerHTML = html;
+        resultEl.classList.add('visible');
+      } catch (err) {
+        showError('通信エラーです。しばらくしてから再試行してください。');
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
